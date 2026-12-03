@@ -2,7 +2,9 @@
 # sur develop, sur main et sur les tags de release.
 # Sa présence désactive aussi Auto DevOps sur le projet.
 
-image: node:24-slim
+# Image Node officielle via le miroir AWS : le runner de l'école ne peut pas
+# s'authentifier sur Docker Hub (identifiants invalides côté runner).
+image: public.ecr.aws/docker/library/node:24-slim
 
 stages:
   - check
