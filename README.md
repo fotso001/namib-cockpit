@@ -6,6 +6,8 @@ Assistance numérique d'un explorateur en conditions extrêmes, projet de la Nui
 **Équipe :** _à compléter_
 **Défis choisis :** _à compléter_
 
+Workflow Git (Git Flow, merge requests, conventions de commit) : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Lancer le projet
 
 ```bash
