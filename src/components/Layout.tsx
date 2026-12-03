@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { useStore, type ConnectionMode } from '../store'
 import AlertCenter from './AlertCenter'
+import CheckInGuard from './CheckInGuard'
 
 const NAV = [
   { to: '/cockpit', label: 'Cockpit', icon: '🧭' },
@@ -28,6 +29,7 @@ export default function Layout() {
       </header>
 
       <AlertCenter />
+      <CheckInGuard />
 
       <main className="mx-auto w-full max-w-5xl flex-1 overflow-y-auto p-4 pb-28">
         <Outlet />
