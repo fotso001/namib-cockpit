@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Thème « plein soleil » : fort contraste, gros textes, codes couleur vert/orange/rouge */
+@theme {
+  --color-ok: #15803d;
+  --color-warn: #c2410c;
+  --color-danger: #b91c1c;
+  --color-sand: #f5efe6;
+  --color-ink: #1c1917;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card {
+  @apply rounded-2xl border-2 border-stone-300 bg-white p-4 shadow-sm;
+}
+
+.btn {
+  @apply min-h-12 rounded-xl px-5 text-lg font-bold active:scale-95 transition;
+}
