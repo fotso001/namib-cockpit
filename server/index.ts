@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Server } from 'socket.io'
 import type { Alert, ClientToServerEvents, ServerToClientEvents, Telemetry, VitalsReport } from '../shared/types'
-import { createSimulator } from '../shared/simulator'
+import { createSimulator, makeId } from '../shared/simulator'
 
 const PORT = Number(process.env.PORT) || 3001
 const MAX_HISTORY = 100
@@ -50,6 +50,11 @@ io.on('connection', (socket) => {
     const alert = alerts.find((a) => a.id === id)
     if (alert) alert.acknowledged = true
     io.emit('alertAck', id)
+  })
+  socket.on('raiseAlert', (draft) => {
+    const alert: Alert = { ...draft, id: makeId(), ts: Date.now() }
+    pushCapped(alerts, alert)
+    io.emit('alert', alert)
   })
 })
 

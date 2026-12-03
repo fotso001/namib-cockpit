@@ -2,9 +2,9 @@
 // Transforme les données brutes en recommandations pour l'explorateur.
 // Ajouter une règle = ajouter un bloc dans evaluateTelemetry().
 
-import type { Alert, Telemetry } from './types'
+import type { AlertDraft, Telemetry } from './types'
 
-export type AlertDraft = Omit<Alert, 'id' | 'ts'>
+export type { AlertDraft }
 
 /** Indice de chaleur (température ressentie) en °C, formule NOAA (Rothfusz). */
 export function heatIndex(tempC: number, humidity: number): number {
