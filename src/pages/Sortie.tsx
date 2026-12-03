@@ -4,30 +4,7 @@ import { heatIndex } from '../../shared/rules'
 import { sendVitals } from '../lib/live'
 import { useOuting } from '../lib/outing'
 import { useStore } from '../store'
-
-function Segmented<T extends string | number>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[]
-  value: T
-  onChange: (v: T) => void
-}) {
-  return (
-    <div className="flex gap-2">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          onClick={() => onChange(o.value)}
-          className={`btn flex-1 border-2 ${o.value === value ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white'}`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
+import Segmented from '../components/Segmented'
 
 function BatteryBadge({ level, required }: { level: number; required: number }) {
   const ok = level >= required
