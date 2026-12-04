@@ -15,6 +15,9 @@ export interface Alert {
   acknowledged?: boolean
 }
 
+/** Alerte avant attribution de son identifiant et de son horodatage */
+export type AlertDraft = Omit<Alert, 'id' | 'ts'>
+
 export interface CampSensors {
   /** Température de l'air (°C) */
   temperature: number
@@ -63,4 +66,6 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
   vitals: (v: VitalsReport) => void
   ackAlert: (id: string) => void
+  /** Alerte levée par l'appareil de l'explorateur (chute, absence de réponse…) */
+  raiseAlert: (a: AlertDraft) => void
 }

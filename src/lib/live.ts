@@ -3,8 +3,8 @@
 // C'est aussi ce qui se passe dans le désert quand le lien satellite tombe.
 
 import { io, type Socket } from 'socket.io-client'
-import type { ClientToServerEvents, ServerToClientEvents, VitalsReport } from '../../shared/types'
-import { createSimulator } from '../../shared/simulator'
+import type { AlertDraft, ClientToServerEvents, ServerToClientEvents, VitalsReport } from '../../shared/types'
+import { createSimulator, makeId } from '../../shared/simulator'
 import { useStore } from '../store'
 
 const FALLBACK_DELAY_MS = 4000
@@ -59,4 +59,9 @@ export function acknowledgeAlert(id: string) {
 export function sendVitals(report: VitalsReport) {
   if (socket?.connected) socket.emit('vitals', report)
   else useStore.getState().addVitals(report)
+}
+
+export function raiseAlert(draft: AlertDraft) {
+  if (socket?.connected) socket.emit('raiseAlert', draft)
+  else useStore.getState().addAlert({ ...draft, id: makeId(), ts: Date.now() })
 }

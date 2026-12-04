@@ -3,6 +3,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { Alert } from '../../shared/types'
+import { notify } from '../lib/feedback'
 import { acknowledgeAlert } from '../lib/live'
 import { useStore } from '../store'
 
@@ -10,19 +11,6 @@ const STYLE: Record<Alert['level'], string> = {
   danger: 'bg-danger text-white',
   warning: 'bg-warn text-white',
   info: 'bg-stone-700 text-white',
-}
-
-function beep(level: Alert['level']) {
-  try {
-    const ctx = new AudioContext()
-    const osc = ctx.createOscillator()
-    osc.frequency.value = level === 'danger' ? 880 : 600
-    osc.connect(ctx.destination)
-    osc.start()
-    osc.stop(ctx.currentTime + 0.4)
-  } catch {
-    // Le navigateur bloque le son tant que l'utilisateur n'a pas interagi avec la page
-  }
 }
 
 export default function AlertCenter() {
@@ -33,8 +21,7 @@ export default function AlertCenter() {
   useEffect(() => {
     if (!current || current.id === lastNotified.current) return
     lastNotified.current = current.id
-    navigator.vibrate?.(current.level === 'danger' ? [300, 150, 300, 150, 300] : [200])
-    beep(current.level)
+    notify(current.level)
   }, [current])
 
   if (!current) return null
