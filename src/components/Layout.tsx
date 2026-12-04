@@ -73,8 +73,6 @@ export default function Layout() {
       >
         Aller au contenu
       </a>
-      <header className="flex items-center justify-between bg-ink px-4 py-3 text-white">
-=======
       <header className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-3 text-white">
 
         <h1 className="text-xl font-extrabold tracking-tight">Namib Cockpit</h1>
