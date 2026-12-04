@@ -1,7 +1,7 @@
 # Image de production pour esiea.cloud : front compilé + serveur Node (API + Socket.IO).
-# Images de base via le miroir AWS : les runners de l'école ne peuvent pas tirer depuis Docker Hub.
+# Images de base via le miroir Google de Docker Hub : les runners de l'école ne peuvent pas tirer depuis Docker Hub.
 
-FROM public.ecr.aws/docker/library/node:24-slim AS build
+FROM mirror.gcr.io/library/node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --ignore-scripts : évite le téléchargement de cloudflared, inutile ici
@@ -9,7 +9,7 @@ RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build && npm prune --omit=dev --ignore-scripts
 
-FROM public.ecr.aws/docker/library/node:24-slim
+FROM mirror.gcr.io/library/node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=8080
