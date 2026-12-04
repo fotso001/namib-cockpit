@@ -8,8 +8,8 @@ Un QG distant suit tout en temps réel et est alerté si l'explorateur ne répon
 
 - **Application en ligne :** https://namib-cockpit-production.up.railway.app
 - **Dépôt :** https://gitlab.esiea.fr/ephraimboris.fotsongougiegne/namib_cockpit
-- **Équipe :** Bridget, Christy, Oumar, Ephraim
-- **Défis relevés :** [DÉFIS À COMPLÉTER]
+- **Équipe :** Bridget, Christy, Oumar, Ephraim, Durel 
+- **Défis relevés :** l'assistance numérique d'un explorateur en conditions extrêmes
 
 ## Fonctionnalités
 
