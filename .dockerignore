@@ -1,0 +1,8 @@
+node_modules
+dist
+.npm
+.git
+.gitlab
+*.pdf
+*.log
+.env
