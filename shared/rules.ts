@@ -2,9 +2,16 @@
 // Transforme les données brutes en recommandations pour l'explorateur.
 // Ajouter une règle = ajouter un bloc dans evaluateTelemetry().
 
-import type { AlertDraft, Telemetry } from './types'
+import type { AlertDraft, HourlyForecast, Telemetry } from './types'
 
 export type { AlertDraft }
+
+/** Codes WMO d'orage (avec ou sans grêle). */
+const STORM_CODES = new Set([95, 96, 97, 98, 99])
+/** Rafales annoncées au-delà desquelles on prévient l'explorateur. */
+export const GUST_WARNING_KMH = 60
+/** Fenêtre de surveillance des prévisions (heures). */
+export const FORECAST_HORIZON_H = 3
 
 /** Indice de chaleur (température ressentie) en °C, formule NOAA (Rothfusz). */
 export function heatIndex(tempC: number, humidity: number): number {
@@ -65,6 +72,47 @@ export function evaluateTelemetry(t: Telemetry): AlertDraft[] {
         message: `${robot.battery.toFixed(0)} % restants. Prévoir une recharge solaire.`,
       })
     }
+  }
+
+  return alerts
+}
+
+/**
+ * Règle pure sur les prévisions horaires : orage (danger) ou rafales fortes (warning)
+ * dans les prochaines heures. Les clés sont stables pour éviter les doublons.
+ */
+export function evaluateForecast(hourly: HourlyForecast[], now = Date.now()): AlertDraft[] {
+  const alerts: AlertDraft[] = []
+  const horizon = now + FORECAST_HORIZON_H * 3_600_000
+  // On garde l'heure en cours et les suivantes, pas le passé.
+  const upcoming = hourly.filter((h) => {
+    const t = Date.parse(h.time)
+    return t >= now - 30 * 60_000 && t <= horizon
+  })
+  if (upcoming.length === 0) return alerts
+
+  const storm = upcoming.find((h) => STORM_CODES.has(h.weatherCode))
+  const maxGusts = Math.max(...upcoming.map((h) => h.windGusts))
+  const when = (h: HourlyForecast) =>
+    new Date(h.time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+  if (storm) {
+    alerts.push({
+      key: 'storm',
+      level: 'danger',
+      source: 'Prévisions Open-Meteo',
+      title: 'Orage prévu',
+      message: `Orage attendu vers ${when(storm)}. Sécuriser le camp, rentrer les panneaux solaires et ne pas sortir.`,
+    })
+  }
+  if (maxGusts > GUST_WARNING_KMH) {
+    alerts.push({
+      key: 'wind-forecast',
+      level: 'warning',
+      source: 'Prévisions Open-Meteo',
+      title: 'Rafales annoncées',
+      message: `Rafales jusqu'à ${maxGusts.toFixed(0)} km/h dans les ${FORECAST_HORIZON_H} prochaines heures. Fixer le matériel léger.`,
+    })
   }
 
   return alerts

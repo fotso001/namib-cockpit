@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Server } from 'socket.io'
 import type { Alert, ClientToServerEvents, ServerToClientEvents, Telemetry, VitalsReport } from '../shared/types'
-import { createSimulator, makeId } from '../shared/simulator'
+import { createSimulator, makeId, type Simulator } from '../shared/simulator'
 
 const PORT = Number(process.env.PORT) || 3001
 const MAX_HISTORY = 100
@@ -18,6 +18,8 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, { 
 let lastTelemetry: Telemetry | null = null
 const alerts: Alert[] = []
 const vitals: VitalsReport[] = []
+
+let simulator: Simulator | null = null
 
 const pushCapped = <T>(list: T[], item: T) => {
   list.unshift(item)
@@ -56,9 +58,14 @@ io.on('connection', (socket) => {
     pushCapped(alerts, alert)
     io.emit('alert', alert)
   })
+  socket.on('robotCommand', (msg) => {
+    simulator?.command(msg.robotId, msg.command)
+    // Relaie la commande pour que les autres écrans ouverts la voient tout de suite
+    io.emit('robotCommand', msg)
+  })
 })
 
-createSimulator(
+simulator = createSimulator(
   (t) => {
     lastTelemetry = t
     io.emit('telemetry', t)

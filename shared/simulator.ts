@@ -1,10 +1,13 @@
 // Simulateur des capteurs et robots du camp (CH2019, QrX16, station météo).
 // Tourne côté serveur, et côté navigateur en mode autonome si le serveur est injoignable.
 
-import type { Alert, Robot, Telemetry } from './types'
+import type { Alert, Robot, RobotCommand, Telemetry } from './types'
 import { evaluateTelemetry, type AlertDraft } from './rules'
 
 export const CAMP = { lat: -24.7275, lng: 15.292, name: 'Camp de base, Sossusvlei' }
+
+/** Hélisurface de secours, à environ 2 km du camp. */
+export const HELIPAD = { lat: CAMP.lat + 0.018, lng: CAMP.lng + 0.012, name: 'Hélisurface de secours' }
 
 /** Une journée simulée dure 4 minutes réelles, pour que la démo montre le cycle jour/nuit. */
 const SIM_DAY_MS = 4 * 60 * 1000
@@ -18,11 +21,18 @@ export function makeId(): string {
 
 const noise = (amplitude: number) => (Math.random() - 0.5) * 2 * amplitude
 
+export interface Simulator {
+  /** Arrête la boucle de simulation. */
+  stop: () => void
+  /** Applique une commande reçue de l'explorateur. */
+  command: (robotId: string, command: RobotCommand) => void
+}
+
 export function createSimulator(
   onTelemetry: (t: Telemetry) => void,
   onAlert: (a: Alert) => void,
   intervalMs = 2000,
-): () => void {
+): Simulator {
   // Démarre en fin de matinée simulée pour que la chaleur apparaisse vite en démo
   const start = Date.now() - SIM_DAY_MS * 0.4
   const lastAlertAt = new Map<string, number>()
@@ -37,6 +47,35 @@ export function createSimulator(
     if (now - last < ALERT_COOLDOWN_MS) return
     lastAlertAt.set(draft.key, now)
     onAlert({ ...draft, id: makeId(), ts: now })
+  }
+
+  function applyCommand(robotId: string, command: RobotCommand) {
+    const robot = robots.find((r) => r.id === robotId)
+    if (!robot) return
+
+    if (robot.id === 'qrx16') {
+      switch (command) {
+        case 'follow':
+          robot.status = 'following'
+          robot.destination = undefined
+          break
+        case 'wait':
+          robot.status = 'idle'
+          robot.destination = undefined
+          break
+        case 'return-camp':
+          robot.status = 'returning'
+          robot.destination = { lat: CAMP.lat, lng: CAMP.lng }
+          break
+        case 'return-helipad':
+          robot.status = 'returning'
+          robot.destination = { lat: HELIPAD.lat, lng: HELIPAD.lng }
+          break
+      }
+    } else if (robot.id === 'ch2019') {
+      if (command === 'patrol') robot.status = 'patrolling'
+      if (command === 'pause') robot.status = 'idle'
+    }
   }
 
   function tick() {
@@ -57,13 +96,35 @@ export function createSimulator(
       robots,
     }
 
-    // CH2019 tourne autour du camp, QrX16 se décharge lentement
-    const angle = (elapsed / 30000) * 2 * Math.PI
+    // CH2019 tourne autour du camp quand elle patrouille
     const ch = robots[1]
-    ch.lat = CAMP.lat + 0.0018 * Math.sin(angle)
-    ch.lng = CAMP.lng + 0.0022 * Math.cos(angle)
-    ch.battery = Math.max(5, ch.battery - 0.05)
-    robots[0].battery = Math.max(5, robots[0].battery - 0.02)
+    if (ch.status === 'patrolling') {
+      const angle = (elapsed / 30000) * 2 * Math.PI
+      ch.lat = CAMP.lat + 0.0018 * Math.sin(angle)
+      ch.lng = CAMP.lng + 0.0022 * Math.cos(angle)
+    }
+    ch.battery = Math.max(5, ch.battery - (ch.status === 'patrolling' ? 0.05 : 0.01))
+
+    // QrX16 rejoint progressivement sa destination lors d'un rapatriement
+    const qrx = robots[0]
+    if (qrx.status === 'returning' && qrx.destination) {
+      const dLat = qrx.destination.lat - qrx.lat
+      const dLng = qrx.destination.lng - qrx.lng
+      const distanceM = Math.hypot(dLat * 111_000, dLng * 111_000 * Math.cos((qrx.lat * Math.PI) / 180))
+      if (distanceM < 30) {
+        qrx.lat = qrx.destination.lat
+        qrx.lng = qrx.destination.lng
+        qrx.status = 'idle'
+        qrx.destination = undefined
+      } else {
+        qrx.lat += dLat * 0.06
+        qrx.lng += dLng * 0.06
+      }
+      // Le moteur consomme plus pendant le déplacement
+      qrx.battery = Math.max(5, qrx.battery - 0.15)
+    } else {
+      qrx.battery = Math.max(5, qrx.battery - 0.02)
+    }
 
     onTelemetry(structuredClone(telemetry))
 
@@ -83,5 +144,5 @@ export function createSimulator(
 
   tick()
   const id = setInterval(tick, intervalMs)
-  return () => clearInterval(id)
+  return { stop: () => clearInterval(id), command: applyCommand }
 }

@@ -3,26 +3,32 @@
 // C'est aussi ce qui se passe dans le désert quand le lien satellite tombe.
 
 import { io, type Socket } from 'socket.io-client'
-import type { AlertDraft, ClientToServerEvents, ServerToClientEvents, VitalsReport } from '../../shared/types'
-import { createSimulator, makeId } from '../../shared/simulator'
+import type {
+  AlertDraft,
+  ClientToServerEvents,
+  RobotCommand,
+  ServerToClientEvents,
+  VitalsReport,
+} from '../../shared/types'
+import { createSimulator, makeId, type Simulator } from '../../shared/simulator'
 import { useStore } from '../store'
 
 const FALLBACK_DELAY_MS = 4000
 
 let socket: Socket<ServerToClientEvents, ClientToServerEvents> | null = null
-let stopLocalSimulator: (() => void) | null = null
+let localSimulator: Simulator | null = null
 let fallbackTimer: ReturnType<typeof setTimeout> | undefined
 
 function startLocalMode() {
-  if (stopLocalSimulator) return
+  if (localSimulator) return
   const store = useStore.getState()
   store.setMode('local')
-  stopLocalSimulator = createSimulator(store.setTelemetry, store.addAlert)
+  localSimulator = createSimulator(store.setTelemetry, store.addAlert)
 }
 
 function stopLocalMode() {
-  stopLocalSimulator?.()
-  stopLocalSimulator = null
+  localSimulator?.stop()
+  localSimulator = null
 }
 
 function scheduleFallback() {
@@ -64,4 +70,10 @@ export function sendVitals(report: VitalsReport) {
 export function raiseAlert(draft: AlertDraft) {
   if (socket?.connected) socket.emit('raiseAlert', draft)
   else useStore.getState().addAlert({ ...draft, id: makeId(), ts: Date.now() })
+}
+
+/** Envoie une commande à un robot ; en mode autonome, le simulateur local l'applique. */
+export function sendRobotCommand(robotId: string, command: RobotCommand) {
+  if (socket?.connected) socket.emit('robotCommand', { robotId, command })
+  else localSimulator?.command(robotId, command)
 }

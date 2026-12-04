@@ -27,7 +27,12 @@ export default function AlertCenter() {
   if (!current) return null
 
   return (
-    <div role="alert" className={`${STYLE[current.level]} flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center`}>
+    <div
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      className={`${STYLE[current.level]} flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center`}
+    >
       <div className="flex-1">
         <p className="text-sm font-semibold uppercase opacity-90">{current.source}</p>
         <p className="text-2xl font-extrabold">⚠️ {current.title}</p>
