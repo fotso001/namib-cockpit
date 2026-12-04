@@ -2,9 +2,9 @@
 # sur develop, sur main et sur les tags de release.
 # Sa présence désactive aussi Auto DevOps sur le projet.
 
-# Image Node officielle via le miroir AWS : le runner de l'école ne peut pas
-# s'authentifier sur Docker Hub (identifiants invalides côté runner).
-image: public.ecr.aws/docker/library/node:24-slim
+# Image Node officielle via le miroir Google de Docker Hub : les runners de l'école ne peuvent pas
+# s'authentifier sur Docker Hub, et le miroir AWS limite les téléchargements (toomanyrequests).
+image: mirror.gcr.io/library/node:24-slim
 
 stages:
   - check
@@ -89,12 +89,12 @@ smoke:
       JS
 
 # Image Docker pour esiea.cloud, construite et poussée dans le registre du projet
-# à chaque mise à jour de main (release). Docker-in-Docker via le miroir AWS.
+# à chaque mise à jour de main (release). Docker-in-Docker via le miroir Google.
 image-docker:
   stage: image
-  image: public.ecr.aws/docker/library/docker:27
+  image: mirror.gcr.io/library/docker:27
   services:
-    - name: public.ecr.aws/docker/library/docker:27-dind
+    - name: mirror.gcr.io/library/docker:27-dind
       alias: docker
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
