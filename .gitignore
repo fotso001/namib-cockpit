@@ -6,3 +6,4 @@ dist
 
 # Documents du sujet (non versionnés)
 *.pdf
+coverage
