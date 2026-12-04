@@ -12,9 +12,9 @@ const time = (ts: number) => new Date(ts).toLocaleTimeString('fr-FR')
 type ExplorerStatus = 'inconnu' | 'ok' | 'surveiller' | 'urgence'
 
 const STATUS_STYLE: Record<ExplorerStatus, { label: string; className: string }> = {
-  inconnu: { label: 'Aucune donnée', className: 'bg-stone-200 text-stone-700' },
-  ok: { label: '✓ Tout va bien', className: 'bg-green-100 text-ok' },
-  surveiller: { label: '⚠ À surveiller', className: 'bg-orange-100 text-warn' },
+  inconnu: { label: 'Aucune donnée', className: 'bg-stone-700 text-white' },
+  ok: { label: '✓ Tout va bien', className: 'bg-ok text-white' },
+  surveiller: { label: '⚠ À surveiller', className: 'bg-warn text-white' },
   urgence: { label: '🚨 Urgence', className: 'bg-danger text-white' },
 }
 
@@ -24,7 +24,7 @@ function ReactionChart({ vitals }: { vitals: VitalsReport[] }) {
     .slice(0, 12)
     .reverse()
     .map((v) => v.reactionMs!)
-  if (points.length < 2) return <p className="text-stone-500">Au moins 2 tests de réflexes nécessaires.</p>
+  if (points.length < 2) return <p className="text-stone-600">Au moins 2 tests de réflexes nécessaires.</p>
 
   const min = Math.min(...points) * 0.9
   const max = Math.max(...points) * 1.1
@@ -76,22 +76,26 @@ export default function QG() {
             {STATUS_STYLE[status].label}
           </span>
         </div>
-        {emergency && <p className="text-lg font-bold text-danger">{emergency.message}</p>}
+        {emergency && (
+          <p role="alert" aria-live="assertive" className="text-lg font-bold text-danger">
+            {emergency.message}
+          </p>
+        )}
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <div>
-            <dt className="text-sm font-semibold text-stone-500">Dernier signe de vie</dt>
+            <dt className="text-sm font-semibold text-stone-600">Dernier signe de vie</dt>
             <dd className="text-xl font-extrabold">{lastReport ? `il y a ${formatAgo(silenceMs)}` : '–'}</dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-stone-500">Vigilance</dt>
+            <dt className="text-sm font-semibold text-stone-600">Vigilance</dt>
             <dd className="text-xl font-extrabold">{lastScored ? `${lastScored.vigilanceScore}/100` : '–'}</dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-stone-500">Temps de réaction</dt>
+            <dt className="text-sm font-semibold text-stone-600">Temps de réaction</dt>
             <dd className="text-xl font-extrabold">{lastReaction ? `${lastReaction.reactionMs} ms` : '–'}</dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-stone-500">Pas</dt>
+            <dt className="text-sm font-semibold text-stone-600">Pas</dt>
             <dd className="text-xl font-extrabold">
               {lastSteps ? `${lastSteps.steps}${lastSteps.moving ? ' · en mouvement' : ' · immobile'}` : '–'}
             </dd>
@@ -106,11 +110,11 @@ export default function QG() {
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card">
           <h2 className="mb-2 text-xl font-extrabold">Rapports reçus</h2>
-          {vitals.length === 0 && <p className="text-stone-500">Aucun rapport reçu.</p>}
+          {vitals.length === 0 && <p className="text-stone-600">Aucun rapport reçu.</p>}
           <ul className="divide-y divide-stone-200">
             {vitals.map((v, i) => (
               <li key={`${v.ts}-${i}`} className="py-2">
-                <span className="font-mono text-stone-500">{time(v.ts)}</span> {v.note ?? ''}
+                <span className="font-mono text-stone-600">{time(v.ts)}</span> {v.note ?? ''}
                 {v.reactionMs !== undefined && ` · réaction ${v.reactionMs} ms`}
                 {v.vigilanceScore !== undefined && ` · vigilance ${v.vigilanceScore}/100`}
                 {v.steps !== undefined && ` · ${v.steps} pas`}
@@ -121,13 +125,13 @@ export default function QG() {
 
         <section className="card">
           <h2 className="mb-2 text-xl font-extrabold">🚨 Historique des alertes</h2>
-          {alerts.length === 0 && <p className="text-stone-500">Aucune alerte.</p>}
+          {alerts.length === 0 && <p className="text-stone-600">Aucune alerte.</p>}
           <ul className="divide-y divide-stone-200">
             {alerts.map((a) => (
               <li key={a.id} className="py-2">
-                <span className="font-mono text-stone-500">{time(a.ts)}</span>{' '}
+                <span className="font-mono text-stone-600">{time(a.ts)}</span>{' '}
                 <span className={`font-bold ${LEVEL_COLOR[a.level]}`}>{a.title}</span>
-                {a.acknowledged && <span className="text-stone-500"> · acquittée</span>}
+                {a.acknowledged && <span className="text-stone-600"> · acquittée</span>}
               </li>
             ))}
           </ul>

@@ -28,5 +28,23 @@ body {
 }
 
 .btn {
-  @apply min-h-12 rounded-xl px-5 text-lg font-bold active:scale-95 transition;
+  @apply min-h-12 rounded-xl px-5 text-lg font-bold active:scale-95 transition disabled:cursor-not-allowed;
+}
+
+/* Focus clavier toujours visible, y compris sur les fonds sombres (en-tête, alertes). */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Respecte le réglage système : pas d'animation ni de défilement animé. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

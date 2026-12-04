@@ -40,7 +40,7 @@ export default function Vigilance() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold">❤️ Surveillance automatique</h2>
-            <p className="text-stone-500">Capteurs du téléphone, contrôles réguliers et rapports au QG.</p>
+            <p className="text-stone-600">Capteurs du téléphone, contrôles réguliers et rapports au QG.</p>
           </div>
           <button
             onClick={toggleMonitoring}
@@ -54,19 +54,19 @@ export default function Vigilance() {
         {monitoring && (
           <dl className="grid grid-cols-2 gap-3 text-lg md:grid-cols-4">
             <div>
-              <dt className="text-sm font-semibold text-stone-500">Capteurs</dt>
+              <dt className="text-sm font-semibold text-stone-600">Capteurs</dt>
               <dd className="font-bold">{SENSOR_LABEL[status]}</dd>
             </div>
             <div>
-              <dt className="text-sm font-semibold text-stone-500">Pas</dt>
+              <dt className="text-sm font-semibold text-stone-600">Pas</dt>
               <dd className="text-2xl font-extrabold">{status === 'on' ? steps : '–'}</dd>
             </div>
             <div>
-              <dt className="text-sm font-semibold text-stone-500">Dernier mouvement</dt>
+              <dt className="text-sm font-semibold text-stone-600">Dernier mouvement</dt>
               <dd className="font-bold">{status === 'on' ? `il y a ${formatAgo(now - lastMoveAt)}` : '–'}</dd>
             </div>
             <div>
-              <dt className="text-sm font-semibold text-stone-500">Prochain contrôle</dt>
+              <dt className="text-sm font-semibold text-stone-600">Prochain contrôle</dt>
               <dd className="font-bold">dans {formatAgo(nextCheckInMs)}</dd>
             </div>
           </dl>
@@ -84,7 +84,7 @@ export default function Vigilance() {
 
       <section className="card flex flex-col gap-3">
         <h2 className="text-2xl font-extrabold">⚡ Test de réflexes</h2>
-        <p className="text-stone-500">
+        <p className="text-stone-600">
           Touchez la zone dès qu'elle devient verte. Le premier test sert de référence ; les suivants mesurent l'écart.
         </p>
         <ReactionTest />
@@ -92,25 +92,28 @@ export default function Vigilance() {
 
       <section className="card grid grid-cols-3 gap-3">
         <div>
-          <p className="text-sm font-semibold text-stone-500">Score de vigilance</p>
+          <p className="text-sm font-semibold text-stone-600">Score de vigilance</p>
           <p
             className={`text-4xl font-extrabold ${
               lastScore === null ? '' : lastScore < LOW_VIGILANCE_SCORE ? 'text-danger' : 'text-ok'
             }`}
           >
             {lastScore ?? '–'}
-            <span className="text-lg text-stone-500">/100</span>
+            <span className="text-lg text-stone-600">/100</span>
           </p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-stone-500">Dernière réaction</p>
+          <p className="text-sm font-semibold text-stone-600">Dernière réaction</p>
           <p className="text-3xl font-extrabold">{lastReactionMs ? `${lastReactionMs} ms` : '–'}</p>
         </div>
         <div>
-          <p className="text-sm font-semibold text-stone-500">Référence</p>
+          <p className="text-sm font-semibold text-stone-600">Référence</p>
           <p className="text-3xl font-extrabold">{baselineMs ? `${baselineMs} ms` : '–'}</p>
           {baselineMs && (
-            <button className="mt-1 text-sm font-bold text-stone-500 underline" onClick={resetBaseline}>
+            <button
+              className="mt-1 min-h-11 rounded-lg px-2 py-2 text-sm font-bold text-stone-600 underline"
+              onClick={resetBaseline}
+            >
               Réinitialiser
             </button>
           )}
@@ -118,7 +121,9 @@ export default function Vigilance() {
       </section>
 
       <details className="card">
-        <summary className="cursor-pointer text-lg font-bold">🎬 Démo (simulations)</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-lg font-bold">
+          🎬 Démo (simulations)
+        </summary>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <button className="btn border-2 border-stone-300 bg-white" onClick={reportFall}>
             Simuler une chute

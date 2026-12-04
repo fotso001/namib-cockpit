@@ -9,7 +9,7 @@ import Segmented from '../components/Segmented'
 function BatteryBadge({ level, required }: { level: number; required: number }) {
   const ok = level >= required
   return (
-    <span className={`rounded-lg px-2 py-1 text-sm font-bold ${ok ? 'bg-green-100 text-ok' : 'bg-red-100 text-danger'}`}>
+    <span className={`rounded-lg px-2 py-1 text-sm font-bold text-white ${ok ? 'bg-ok' : 'bg-danger'}`}>
       🔋 {level} % {ok ? '' : `/ ${required} % requis`}
     </span>
   )
@@ -32,12 +32,12 @@ function Line({ line }: { line: PackingLine }) {
       >
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-xl ${
-            packed ? 'border-ok bg-ok text-white' : 'border-stone-400'
+            packed ? 'border-ok bg-ok text-white' : 'border-stone-600'
           }`}
         >
           {packed ? '✓' : ''}
         </span>
-        <span className={packed ? 'text-stone-500 line-through' : 'font-semibold'}>
+        <span className={packed ? 'text-stone-600 line-through' : 'font-semibold'}>
           {item.name}
           {(quantity > 1 || item.unit) && (
             <span className="font-bold text-ink no-underline"> · {quantity} {item.unit}</span>
@@ -48,7 +48,7 @@ function Line({ line }: { line: PackingLine }) {
         <div className="flex items-center gap-2">
           <BatteryBadge level={battery} required={requiredBattery} />
           {lowBattery && (
-            <button className="btn min-h-10 bg-warn px-3 text-base text-white" onClick={() => recharge(item.id)}>
+            <button className="btn min-h-11 bg-warn px-3 text-base text-white" onClick={() => recharge(item.id)}>
               Recharger
             </button>
           )}
@@ -106,13 +106,21 @@ export default function Sortie() {
         <div>
           <p className="mb-2 font-bold">Durée</p>
           <div className="flex items-center gap-3">
-            <button className="btn border-2 border-stone-300 bg-white text-2xl" onClick={() => setPlan({ days: Math.max(1, plan.days - 1) })}>
+            <button
+              className="btn border-2 border-stone-300 bg-white text-2xl"
+              aria-label="Retirer un jour de sortie"
+              onClick={() => setPlan({ days: Math.max(1, plan.days - 1) })}
+            >
               −
             </button>
             <p className="min-w-24 text-center text-3xl font-extrabold">
               {plan.days} j
             </p>
-            <button className="btn border-2 border-stone-300 bg-white text-2xl" onClick={() => setPlan({ days: Math.min(10, plan.days + 1) })}>
+            <button
+              className="btn border-2 border-stone-300 bg-white text-2xl"
+              aria-label="Ajouter un jour de sortie"
+              onClick={() => setPlan({ days: Math.min(10, plan.days + 1) })}
+            >
               +
             </button>
           </div>
@@ -144,15 +152,15 @@ export default function Sortie() {
 
       <section className="grid grid-cols-3 gap-3">
         <div className="card">
-          <p className="text-sm font-semibold text-stone-500">Eau</p>
+          <p className="text-sm font-semibold text-stone-600">Eau</p>
           <p className="text-3xl font-extrabold">{water?.quantity ?? 0} L</p>
         </div>
         <div className="card">
-          <p className="text-sm font-semibold text-stone-500">Charge</p>
+          <p className="text-sm font-semibold text-stone-600">Charge</p>
           <p className="text-3xl font-extrabold">{check.totalWeightKg.toFixed(0)} kg</p>
         </div>
         <div className="card">
-          <p className="text-sm font-semibold text-stone-500">Dans le sac</p>
+          <p className="text-sm font-semibold text-stone-600">Dans le sac</p>
           <p className="text-3xl font-extrabold">
             {packedCount}/{check.lines.length}
           </p>
@@ -188,7 +196,7 @@ export default function Sortie() {
               ? '✓ Tout est prêt'
               : `⛔ ${check.blockers.length} point${check.blockers.length > 1 ? 's' : ''} bloquant${check.blockers.length > 1 ? 's' : ''} : ${check.blockers[0]}`}
           </p>
-          <button className="btn bg-ok text-white disabled:bg-stone-300 disabled:text-stone-500" disabled={!canGo} onClick={onValidate}>
+          <button className="btn bg-ok text-white disabled:bg-stone-300 disabled:text-stone-600" disabled={!canGo} onClick={onValidate}>
             Valider le départ
           </button>
         </div>
