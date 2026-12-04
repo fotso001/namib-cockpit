@@ -9,6 +9,7 @@ image: public.ecr.aws/docker/library/node:24-slim
 stages:
   - check
   - build
+  - smoke
 
 # Un seul pipeline par push : celui de la MR s'il y en a une, sinon celui de la branche
 workflow:
@@ -43,3 +44,45 @@ build:
     paths:
       - dist/
     expire_in: 1 week
+
+smoke:
+  stage: smoke
+  needs:
+    - job: build
+      artifacts: true
+  script:
+    - |
+      PORT=4000 npm start &
+      server_pid=$!
+      trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+      node --input-type=module <<'JS'
+      import assert from 'node:assert/strict'
+      import { setTimeout as delay } from 'node:timers/promises'
+
+      const base = 'http://127.0.0.1:4000'
+      const deadline = Date.now() + 30_000
+      while (true) {
+        try {
+          const health = await fetch(base + '/api/health', { signal: AbortSignal.timeout(2000) })
+          assert.equal(health.status, 200)
+          assert.equal((await health.json()).ok, true)
+          break
+        } catch (error) {
+          if (Date.now() >= deadline) throw error
+          await delay(500)
+        }
+      }
+
+      for (const route of ['/cockpit', '/sortie', '/vigilance', '/qg', '/missions']) {
+        const response = await fetch(base + route, { signal: AbortSignal.timeout(2000) })
+        assert.equal(response.status, 200, route)
+        assert.match(await response.text(), /id="root"/, route)
+      }
+
+      const polling = await fetch(base + '/socket.io/?EIO=4&transport=polling', {
+        signal: AbortSignal.timeout(2000),
+      })
+      assert.equal(polling.status, 200)
+      assert.match(await polling.text(), /^0\{"sid":/)
+      console.log('API, routes du front et Socket.IO opérationnels.')
+      JS
