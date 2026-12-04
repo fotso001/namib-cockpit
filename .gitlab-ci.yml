@@ -37,6 +37,18 @@ typecheck:
   script:
     - npm run typecheck
 
+test:
+  stage: check
+  script:
+    - npm run test:coverage -- --coverage.reporter=text-summary --coverage.reporter=cobertura
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
 build:
   stage: build
   script:
