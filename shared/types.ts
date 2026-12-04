@@ -31,6 +31,20 @@ export interface CampSensors {
 
 export type RobotStatus = 'idle' | 'following' | 'patrolling' | 'returning'
 
+/** Commandes que l'explorateur peut envoyer aux robots. */
+export type RobotCommand =
+  | 'follow'
+  | 'wait'
+  | 'return-camp'
+  | 'return-helipad'
+  | 'patrol'
+  | 'pause'
+
+export interface RobotCommandMessage {
+  robotId: string
+  command: RobotCommand
+}
+
 export interface Robot {
   id: string
   name: string
@@ -39,6 +53,31 @@ export interface Robot {
   lat: number
   lng: number
   status: RobotStatus
+  /** Destination d'un déplacement automatique (rapatriement), affichée sur la carte. */
+  destination?: { lat: number; lng: number }
+}
+
+/** Prévision horaire Open-Meteo, sur 48 h. */
+export interface HourlyForecast {
+  /** Date ISO de l'heure concernée. */
+  time: string
+  temperature: number
+  /** Rafales (km/h) */
+  windGusts: number
+  /** Probabilité de précipitations (%) */
+  precipProbability: number
+  /** Code météo WMO */
+  weatherCode: number
+}
+
+/** Résumé journalier sur 3 jours. */
+export interface DailyForecast {
+  /** Date ISO (jour) */
+  date: string
+  min: number
+  max: number
+  weatherCode: number
+  precipProbability: number
 }
 
 export interface Telemetry {
@@ -61,6 +100,8 @@ export interface ServerToClientEvents {
   alert: (a: Alert) => void
   alertAck: (id: string) => void
   vitals: (v: VitalsReport) => void
+  /** Commande de robot relayée à tous les écrans ouverts */
+  robotCommand: (msg: RobotCommandMessage) => void
 }
 
 export interface ClientToServerEvents {
@@ -68,4 +109,6 @@ export interface ClientToServerEvents {
   ackAlert: (id: string) => void
   /** Alerte levée par l'appareil de l'explorateur (chute, absence de réponse…) */
   raiseAlert: (a: AlertDraft) => void
+  /** Commande envoyée à un robot du camp */
+  robotCommand: (msg: RobotCommandMessage) => void
 }
