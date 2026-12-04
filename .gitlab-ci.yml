@@ -10,6 +10,7 @@ stages:
   - check
   - build
   - smoke
+  - image
 
 # Un seul pipeline par push : celui de la MR s'il y en a une, sinon celui de la branche
 workflow:
@@ -86,3 +87,24 @@ smoke:
       assert.match(await polling.text(), /^0\{"sid":/)
       console.log('API, routes du front et Socket.IO opérationnels.')
       JS
+
+# Image Docker pour esiea.cloud, construite et poussée dans le registre du projet
+# à chaque mise à jour de main (release). Docker-in-Docker via le miroir AWS.
+image-docker:
+  stage: image
+  image: public.ecr.aws/docker/library/docker:27
+  services:
+    - name: public.ecr.aws/docker/library/docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  cache: []
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE:latest"
+    # Redéploiement esiea.cloud : coller ici les lignes données dans les paramètres du conteneur
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

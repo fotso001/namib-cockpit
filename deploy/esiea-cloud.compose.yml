@@ -1,0 +1,18 @@
+# Fichier Compose du conteneur sur esiea.cloud (à coller dans les paramètres du conteneur).
+# L'image est construite et poussée par la CI GitLab à chaque push sur main (job "image").
+# Règles esiea.cloud : pas de "build" ni de "ports" ; le port web se déclare avec x-esieacloud.expose.
+
+services:
+  web:
+    image: registry.esiea.fr/ephraimboris.fotsongougiegne/namib_cockpit:latest
+    environment:
+      PORT: "8080"
+      NODE_ENV: production
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    x-esieacloud:
+      expose: 8080
